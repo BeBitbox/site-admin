@@ -5,7 +5,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>3.5.10</version>
+    <version>3.5.16</version>
     <relativePath/> <!-- lookup parent from repository -->
   </parent>
   <groupId>be.bitbox.site.admin</groupId>
@@ -14,9 +14,9 @@
   <name>site-admin</name>
   <description>Site administration</description>
   <properties>
-    <java.version>21</java.version>
+    <java.version>25</java.version>
     <paseq-maven-plugin.version>0.1.1</paseq-maven-plugin.version>
-    <aws.java.sdk.version>2.41.27</aws.java.sdk.version>
+    <aws.java.sdk.version>2.61.7</aws.java.sdk.version>
   </properties>
   <dependencyManagement>
     <dependencies>
@@ -62,14 +62,6 @@
           <artifactId>apache-client</artifactId>
         </exclusion>
       </exclusions>
-    </dependency>
-    <dependency>
-      <groupId>software.amazon.awssdk</groupId>
-      <artifactId>sso</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>software.amazon.awssdk</groupId>
-      <artifactId>ssooidc</artifactId>
     </dependency>
 
     <!-- Testing dependencies -->
