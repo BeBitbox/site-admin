@@ -1,7 +1,6 @@
 # AGENTS.md — site-admin
 
-Guidance for AI agents (and humans) starting a new session on this repository.
-Read this before changing code.
+Guidance for this repository. Read this before changing code.
 
 ## What this project is
 
@@ -11,57 +10,20 @@ Authenticated users edit text blocks, upload/delete photos, and manage litters.
 Content is stored as a single JSON document (`data.json`) in an S3 bucket; every change
 triggers a GitHub Actions workflow that redeploys the static site.
 
-## Tech stack
+## Dependency gotchas
 
-- Java 25, Spring Boot 4.2.1 (Spring Framework 7, Spring Security 7, Jackson 3), Maven
-  (`./mvnw`, wraps Maven 3.10.3 in only-script mode — the wrapper jar is downloaded on
-  first run, not committed), packaged as a single jar.
-- Server-side rendering with Thymeleaf (`src/main/resources/templates/`).
-- Tailwind CSS 3.4, built by npm in `src/main/frontend/`, wired into the Maven build
-  through the `paseq-maven-plugin` (runs `npm install` + `npm run build` during `compile`).
-- AWS SDK v2: S3 (content storage), BOM version 2.61.7.
-- Spring Security 7 with OAuth2 login (Google and Microsoft providers). Note: Boot 4 uses
-  modular starters — `spring-boot-starter-webmvc` (not `-web`) and
+- Boot 4 uses modular starters — `spring-boot-starter-webmvc` (not `-web`) and
   `spring-boot-starter-security-oauth2-client` (not `-oauth2-client`).
 - JSON works with Jackson 3 (`tools.jackson.*` packages, `JsonMapper`; exceptions are
   unchecked `JacksonException`). `jackson-annotations` stays on `com.fasterxml.jackson.annotation`.
-- Tests: JUnit 5, Spring Boot Test, AssertJ.
-
-## Project layout
-
-```
-src/main/java/be/bitbox/site/admin/
-  Application.java            Spring Boot entry point
-  Util.java                   Random ID generation, date formatting (Europe/Paris), URL helpers
-  controller/
-    Home.java                 All CMS endpoints: text blocks, uploads, nests
-  service/
-    S3Service.java            Reads/writes data.json and images in S3 bucket be.meulemeershoeve (eu-west-3)
-    GitHubService.java        Triggers and polls the GitHub Actions deploy workflow
-  model/                      SiteData, TextBlock, Nest
-  config/
-    SecurityConfig.java       OAuth2 login, email allowlist, CORS, permit-all paths
-    GitHubConfig.java         GitHub workflow dispatch configuration
-    RequestLoggingConfig.java Logs full request payloads (DEBUG)
-src/main/resources/
-  application.properties      Config template — real values are placeholders (XXX)
-  templates/                  Thymeleaf views (index, meulemeershoeve, upload, nest, textblock, ...)
-  static/main.css             Generated Tailwind output — do not edit by hand
-src/main/frontend/            Tailwind source (main.css, tailwind.config.js, package.json)
-src/test/java/...             Tests (see "Testing" below)
-apiCalls/                     IntelliJ HTTP Client (.http) files with example requests
-```
 
 ## Build, run, test
 
 ```bash
 ./mvnw spring-boot:run        # run the app (port 8081); compile phase also runs npm install + Tailwind build
 ./mvnw paseq:exec@dev         # dev mode: Tailwind watch + spring-boot:run together, with live reload
-./mvnw test                    # run tests
-./mvnw package                 # build the jar (also builds the frontend)
 ```
 
-- The app runs on **port 8081** (`server.port=8081`).
 - Frontend only: `cd src/main/frontend && npm run build` (or `npm run watch -- -o ../resources/static/main.css`).
 - `src/main/resources/static/main.css` is generated. Edit `src/main/frontend/main.css` instead.
 
@@ -102,8 +64,6 @@ CORS is restricted to a hardcoded origin list in `SecurityConfig`.
 
 ## Conventions and gotchas
 
-- **Package name `persistance` is misspelled** (should be `persistence`). It is imported
-  everywhere; do not rename it as part of an unrelated change.
 - `Home` is a `@Controller` with a mutable instance field (`saveResult`) shared across
   requests — not thread-safe. Be careful when adding state to controllers.
 - Several **GET endpoints mutate state** (`/delete/{filename}`, `/deleteNest/{uuid}`).
