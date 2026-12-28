@@ -20,7 +20,6 @@ import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizedCli
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -40,13 +39,7 @@ public class SecurityConfig {
   @Bean
   SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http.authorizeHttpRequests(authorize -> authorize
-            .requestMatchers(
-                new AntPathRequestMatcher("/error"),
-                new AntPathRequestMatcher("/free"),
-                new AntPathRequestMatcher("/css/**"),
-                new AntPathRequestMatcher("/js/**"),
-                new AntPathRequestMatcher("/actuator/**"),
-                new AntPathRequestMatcher("/accessDenied"))
+            .requestMatchers("/error", "/free", "/css/**", "/js/**", "/actuator/**", "/accessDenied")
             .permitAll()
             .anyRequest().authenticated()
         )

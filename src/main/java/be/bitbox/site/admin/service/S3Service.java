@@ -1,8 +1,9 @@
 package be.bitbox.site.admin.service;
 
 import be.bitbox.site.admin.model.SiteData;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -18,7 +19,7 @@ import java.io.IOException;
 public class S3Service {
     private final S3Client s3Client;
     private final GetObjectRequest getObjectDataRequest;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builder().build();
     private final PutObjectRequest putObjectDataRequest;
     private static final String BUCKET_NAME = "be.meulemeershoeve";
     private static final Logger LOG = LoggerFactory.getLogger(S3Service.class);
@@ -55,7 +56,7 @@ public class S3Service {
             if (!putObjectResponse.sdkHttpResponse().isSuccessful()) {
                 LOG.error("Writing sitedata was not successful {}", putObjectResponse.sdkHttpResponse().statusText());
             }
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
     }
