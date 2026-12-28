@@ -28,15 +28,13 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableWebSecurity
 @Configuration
 public class SecurityConfig {
-  private final static List<String> ALLOWED_ORIGINS = List.of("http://localhost:8081", "http://localhost:3000", "https://administratie.site", "https://vlaanderen.click");
+  private final static List<String> ALLOWED_ORIGINS = List.of("http://localhost:8081", "http://localhost:3000", "https://administratie.site");
   private final static Logger LOGGER = LoggerFactory.getLogger(SecurityConfig.class);
 
   private final List<String> meulemeershoeveUsers;
-  private final List<String> vlaanderenClickUsers;
 
-  public SecurityConfig(@Value("${allowed.user.meulemeershoeve}") String meulemeershoeveUsers, @Value("${allowed.user.vlaanderenclick}") String vlaanderenClickUsers) {
+  public SecurityConfig(@Value("${allowed.user.meulemeershoeve}") String meulemeershoeveUsers) {
     this.meulemeershoeveUsers = Arrays.asList(meulemeershoeveUsers.split(","));
-    this.vlaanderenClickUsers = Arrays.asList(vlaanderenClickUsers.split(","));
   }
 
   @Bean
@@ -47,7 +45,6 @@ public class SecurityConfig {
                 new AntPathRequestMatcher("/free"),
                 new AntPathRequestMatcher("/css/**"),
                 new AntPathRequestMatcher("/js/**"),
-                new AntPathRequestMatcher("/vlaanderen.click/**"),
                 new AntPathRequestMatcher("/actuator/**"),
                 new AntPathRequestMatcher("/accessDenied"))
             .permitAll()
@@ -58,7 +55,7 @@ public class SecurityConfig {
               if (authentication.getPrincipal() instanceof OAuth2User oAuth2User) {
                 String email = oAuth2User.getAttribute("email");
                 LOGGER.info("trying to login {}", email);
-                if (!meulemeershoeveUsers.contains(email) && !vlaanderenClickUsers.contains(email)) {
+                if (!meulemeershoeveUsers.contains(email)) {
                   response.sendRedirect("/accessDenied?email=" + email);
                   return;
                 }
@@ -104,15 +101,6 @@ public class SecurityConfig {
     if (authentication != null && authentication.getPrincipal() instanceof OAuth2User oAuth2User) {
       var email = oAuth2User.getAttribute("email");
       return meulemeershoeveUsers.contains(email);
-    }
-    return false;
-  }
-
-  public boolean isVlaanderenClickUser() {
-    var authentication = SecurityContextHolder.getContext().getAuthentication();
-    if (authentication != null && authentication.getPrincipal() instanceof OAuth2User oAuth2User) {
-      var email = oAuth2User.getAttribute("email");
-      return vlaanderenClickUsers.contains(email);
     }
     return false;
   }

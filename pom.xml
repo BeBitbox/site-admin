@@ -71,14 +71,6 @@
       <groupId>software.amazon.awssdk</groupId>
       <artifactId>ssooidc</artifactId>
     </dependency>
-    <dependency>
-      <groupId>software.amazon.awssdk</groupId>
-      <artifactId>ses</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>software.amazon.awssdk</groupId>
-      <artifactId>sesv2</artifactId>
-    </dependency>
 
     <!-- Testing dependencies -->
     <dependency>
